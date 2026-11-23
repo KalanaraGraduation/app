@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kalanara">
@@ -139,6 +139,7 @@ body::before{content:"";position:fixed;top:-15%;left:-15%;right:-15%;bottom:-15%
 .bd{border-color:var(--ring)}
 .nv button{background:var(--nv-bg);color:var(--h-ink);border:1px solid var(--nv-bd)}
 .lg{border-top-color:var(--lg-ln)}.lg i.l{background:var(--lg-box)}
+*{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -195,8 +196,8 @@ body::before{content:"";position:fixed;top:-15%;left:-15%;right:-15%;bottom:-15%
  <label class="chk"><input type="checkbox" data-r="1"> Ingatkan 1 hari sebelumnya (jam 09.00)</label>
  <label class="chk"><input type="checkbox" data-r="h2"> Ingatkan 2 jam sebelum sesi</label>
  <div class="bkr"><button class="btn pr" id="cla">Tambah ke Kalender iPhone</button></div>
- <div class="acts"><button class="btn" id="clo" style="flex:1">Cara lain: buka file langsung</button><button class="btn" id="clx">Tutup</button></div>
- <p class="hint">Setelah layar "Tambahkan ke Kalender" muncul, tekan Tambah. Kalau yang muncul menu bagikan, pilih Simpan ke Berkas lalu buka file-nya dari app Berkas. Event di Kalender tidak ikut berubah kalau sesi diedit di sini.</p>
+ <div class="acts"><button class="btn" id="clo" style="flex:1">Cara lain: bagikan file</button><button class="btn" id="clx">Tutup</button></div>
+ <p class="hint">Setelah layar "Tambahkan ke Kalender" muncul, tekan Tambah. Kalau tidak muncul, coba Cara lain, lalu simpan ke Berkas dan buka file-nya dari app Berkas. Event di Kalender tidak ikut berubah kalau sesi diedit di sini.</p>
 </div></div>
 <div id="toast"></div>
 
@@ -386,15 +387,26 @@ function icsFor(i,rem){
  L.push('END:VEVENT','END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n';
 }
 const icsName=i=>('sesi-'+i.nama).replace(/[^\w\-]+/g,'-').replace(/-+/g,'-').replace(/-$/,'')+'.ics';
+function calSheetData(){const i=items.find(x=>x.id===calId);return i?{i,ics:icsFor(i,selRem()),name:icsName(i)}:null}
 async function calApple(){
- const i=items.find(x=>x.id===calId);if(!i)return;const ics=icsFor(i,selRem());
- try{const f=new File([ics],icsName(i),{type:'text/calendar'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sesi '+i.nama});return}
- }catch(e){if(e&&e.name==='AbortError')return}
- const u=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download=icsName(i);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('File kalender diunduh, buka dari Berkas');
+ const d=calSheetData();if(!d)return;
+ try{
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller&&window.caches){
+   const c=await caches.open('kln-ics'),u='ics/'+d.name;
+   await c.put(u,new Response(d.ics,{headers:{'Content-Type':'text/calendar; charset=utf-8'}}));
+   location.href=u;return;
+  }
+ }catch(e){}
+ calShare();
 }
-function calOpen(){const i=items.find(x=>x.id===calId);if(!i)return;location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsFor(i,selRem()))}
-document.addEventListener('click',e=>{if(e.target.id==='cl'||e.target.id==='clx')return closeCal();if(e.target.closest('#cla'))return calApple();if(e.target.closest('#clo'))return calOpen()});
+async function calShare(){
+ const d=calSheetData();if(!d)return;
+ try{const f=new File([d.ics],d.name,{type:'text/calendar'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sesi '+d.i.nama});return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ const u=URL.createObjectURL(new Blob([d.ics],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download=d.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('File kalender diunduh, buka dari Berkas');
+}
+document.addEventListener('click',e=>{if(e.target.id==='cl'||e.target.id==='clx')return closeCal();if(e.target.closest('#cla'))return calApple();if(e.target.closest('#clo'))return calShare()});
 $('#cl').addEventListener('change',selRem);
 /* invoice */
 let invf=null,invPending=null;
@@ -416,5 +428,6 @@ items=lsGet()||[];render();cloud();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
+<script>['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})})</script>
 </body>
 </html>

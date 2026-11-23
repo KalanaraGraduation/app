@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Invoice Kalanara Graduation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -82,6 +82,7 @@ html.emb,html.emb body{background:transparent}
 .emb input,.emb textarea,.emb select{background:var(--fld);border:1px solid var(--gbd);border-radius:14px;box-shadow:inset 0 1px 2px rgba(0,0,0,.18);padding:11px 12px}
 .emb #pdfbar{background:var(--gl);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border-color:var(--gbd);box-shadow:inset 0 1px 0 var(--ghi),0 10px 28px rgba(0,0,0,.3)}
 .emb .r2{align-items:end}.emb input[type=date]{padding:11px 8px}
+*{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -188,5 +189,6 @@ addEventListener("resize",fit);
 bind();items();render();
 document.fonts&&document.fonts.ready.then(fit);
 </script>
+<script>['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})})</script>
 </body>
 </html>
