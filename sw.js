@@ -1,4 +1,4 @@
-const C='kalanara-v10';
+const C='kalanara-v11';
 const A=['./','index.html','invoice.html','manifest.webmanifest','html2canvas.min.js','jspdf.umd.min.js','plus-jakarta-sans.woff2','cormorant-garamond-500.woff2','cormorant-garamond-600.woff2','jost-400.woff2','jost-500.woff2','montserrat.woff2','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok&&c.put(u,r)).catch(()=>{}))))); self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='kln-ics').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
