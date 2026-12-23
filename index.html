@@ -484,7 +484,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.rd===und
  else{const v=[...t.closest('.srow').querySelectorAll('[data-rj]')].map(q=>q.value.replace(':','.'));r.w=v.filter(Boolean).join(' – ')+(v.some(Boolean)?' WIB':'')}
  saveST();stDraw()});
 function story(){const F=(l,f)=>`<label>${l}<input data-sf="${f}" value="${esc(ST[f])}"></label>`,t2=ST.tpl==='2';
- return `<section class="panel" style="margin-top:0"><div class="ph"><h3>Template Story</h3><span class="rel">1080 × 1920</span></div><div class="seg" style="margin:12px 0 0"><button data-tpl="1" class="${t2?'':'on'}">Template 1</button><button data-tpl="2" class="${t2?'on':''}">Template 2</button></div><div class="stw" id="stw"><div id="stp"></div></div><div class="bkr"><button class="btn pr" id="s_go">Simpan ke galeri</button></div></section>
+ return `<section class="panel" style="margin-top:0"><div class="ph"><h3>Template Story</h3><span class="rel">2700 × 4800</span></div><div class="seg" style="margin:12px 0 0"><button data-tpl="1" class="${t2?'':'on'}">Template 1</button><button data-tpl="2" class="${t2?'on':''}">Template 2</button></div><div class="stw" id="stw"><div id="stp"></div></div><div class="bkr"><button class="btn pr" id="s_go">Simpan ke galeri</button></div></section>
  <section class="panel"><div class="ph"><h3>Isi story</h3></div>${F('Label kecil','label')}${F('Judul','head')}${F('Keterangan','sub')}${F('Website','site')}<label>Warna aksen<input data-sf="acc" type="color" value="${esc(ST.acc)}"></label></section>
  <section class="panel"><div class="ph"><h3>Slot kampus dan sesi</h3><span class="rel">${ST.rows.length} slot</span></div><div id="s_rows">${stRows()}</div><div class="bkr"><button class="btn" id="s_add">+ Tambah slot</button></div></section>`}
 function stFit(){const w=$('#stw');if(!w)return;const s=w.clientWidth/1080;w.style.height=(1920*s)+'px';const e=w.querySelector('.stg');if(e)e.style.transform='scale('+s+')'}
@@ -538,7 +538,7 @@ async function stPaint(root,k){
 async function stExport(){const b=$('#s_go');b.disabled=true;b.textContent='Menyiapkan…';$('#sbar').hidden=true;
  try{await document.fonts.ready;const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:1080px;height:1920px';h.innerHTML=stHTML(true);document.body.appendChild(h);
   await Promise.all([...h.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r})));stPlace(h);
-  const cv=await stPaint(h.firstChild,1);h.remove();
+  const cv=await stPaint(h.firstChild,2.5);h.remove();
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;cv.width=cv.height=0;stSave(blob,'story-kalanara-t'+ST.tpl+'-'+Date.now()+'.png')}
  catch(e){toast('Gagal membuat gambar. Coba lagi.')}finally{b.disabled=false;b.textContent='Simpan ke galeri'}}
 function stSave(blob,name){const u=URL.createObjectURL(blob);
