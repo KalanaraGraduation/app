@@ -192,9 +192,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #svw{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 #svw p{margin:0;text-align:center}#svw img{min-height:0;flex:0 1 auto;max-width:100%;max-height:75vh;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #svw div{display:flex;gap:10px}#svw .btn{color:#262626!important;background:#f4f1e8}
-.srow select,.srow input[type=date],.srow input[type=time]{display:block;width:100%;min-width:0;height:48px;margin-top:5px;padding:0 12px;border-radius:14px;border:1px solid var(--gbd);background:#fff;color:#1f1d19;font:inherit;font-size:16px;line-height:46px;text-align:left;-webkit-appearance:none;appearance:none}
-.srow input::-webkit-date-and-time-value{text-align:left;margin:0}
+.srow select,.srow input[type=date],.srow input[type=time]{display:block;width:100%;min-width:0;height:48px;margin-top:5px;padding:0 12px;border-radius:14px;border:1px solid var(--gbd);background:#fff;color:#1f1d19;font:inherit;font-size:16px;line-height:24px;text-align:left;-webkit-appearance:none;appearance:none}
+.srow select{line-height:normal}
+.srow input::-webkit-date-and-time-value{text-align:left;margin:0;padding:0;min-height:24px;line-height:24px}
 .srow .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dnut circle{stroke-linecap:butt}.dc small{font-size:10px}
 </style>
 </head>
 <body>
@@ -432,7 +434,7 @@ let klq='',klId=null,klArm=false;
 const segv=()=>`<div class="seg" style="margin:0 0 12px"><button data-view="jadwal" class="${view==='jadwal'?'on':''}">Kalender</button><button data-view="agenda" class="${view==='agenda'?'on':''}">Agenda</button></div>`;
 function klList(){const f=CL.filter(c=>(c.nama+' '+c.kampus).toLowerCase().includes(klq)).sort((a,b)=>(b.tgl||'').localeCompare(a.tgl||''));
  return f.length?f.map(c=>`<div class="kr" data-k="${c.id}"><div><b>${esc(c.nama)}</b><small>${esc(c.kampus||'-')}${c.tgl?' · '+pd(c.tgl).getDate()+' '+MON[pd(c.tgl).getMonth()].slice(0,3)+' '+pd(c.tgl).getFullYear():''}${c.mulai?' · '+T(c.mulai)+(c.selesai?'–'+T(c.selesai):''):''}</small></div><span>${rp(c.nominal)}</span></div>`).join(''):'<div class="emp">'+(CL.length?'Tidak ada yang cocok.':'Belum ada klien. Tekan tombol + untuk mencatat.')+'</div>'}
-let kdim='kampus';const COL=['#b79c68','#8b9a6e','#3f3d38','#b8745c','#6f7f8c','#c9b79c','#8a6f7d','#7a8f86'];
+let kdim='kampus';const COL=['#E43064','#488FF7','#EC8C35','#5CA934','#801DC4','#F8D54E','#00B8D9','#E8202A'];
 const rpc=n=>n>=1e6?'Rp '+(n/1e6).toFixed(2).replace('.',',').replace(/,?0+$/,'')+' jt':rp(n);
 function klien(){
  const tot=CL.reduce((a,c)=>a+(+c.nominal||0),0),m={};
@@ -441,7 +443,7 @@ function klien(){
  const nm=k=>kdim==='kampus'||k==='—'?k:MON[+k.slice(5)-1]+' '+k.slice(0,4),R=70,C=2*Math.PI*R;let off=0;
  const seg=g.map(([k,x],i)=>{const l=tot?x.t/tot*C:0,d=Math.max(l-2,0);const s=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${COL[i%COL.length]}" stroke-width="22" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"/>`;off+=l;return s}).join('');
  const leg=g.map(([k,x],i)=>`<div class="lgr"><i style="background:${COL[i%COL.length]}"></i><div><b>${esc(nm(k))}</b><small>${x.n} klien · ${tot?Math.round(x.t/tot*100):0}%</small></div><span>${rp(x.t)}</span></div>`).join('');
- return `<section class="panel" style="margin-top:0"><div class="ph"><h3>Pendapatan</h3><span class="rel">${CL.length} klien</span></div><div class="seg" style="margin:14px 0 0"><button data-kd="kampus" class="${kdim==='kampus'?'on':''}">Per kampus</button><button data-kd="bulan" class="${kdim==='bulan'?'on':''}">Per bulan</button></div>${CL.length?`<div class="dnut"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#e7e2d4" stroke-width="22"/>${seg}</svg><div class="dc"><small>Total</small><b>${rpc(tot)}</b></div></div><div>${leg}</div>`:'<div class="emp">Belum ada data pendapatan.</div>'}</section>
+ return `<section class="panel" style="margin-top:0"><div class="ph"><h3>Pendapatan</h3><span class="rel">${CL.length} klien</span></div><div class="seg" style="margin:14px 0 0"><button data-kd="kampus" class="${kdim==='kampus'?'on':''}">Per kampus</button><button data-kd="bulan" class="${kdim==='bulan'?'on':''}">Per bulan</button></div>${CL.length?`<div class="dnut"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#e7e2d4" stroke-width="22"/>${seg}</svg><div class="dc"><small>Total</small><b style="font-size:${rpc(tot).length>12?15:18}px">${rpc(tot)}</b></div></div><div>${leg}</div>`:'<div class="emp">Belum ada data pendapatan.</div>'}</section>
  <section class="panel"><div class="ph"><h3>Data klien</h3></div><input class="srch" id="kq" placeholder="Cari nama atau kampus..." value="${esc(klq)}" style="margin-top:12px"><div id="klst">${klList()}</div></section>`;
 }
 function openKl(id){const c=id&&CL.find(x=>x.id===id);klId=id||null;klArm=false;
@@ -506,11 +508,10 @@ document.addEventListener('click',e=>{const t=e.target,d=t.dataset||{};
 const phDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('kln-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=no});
 const phPut=(i,b)=>phDB().then(d=>new Promise((ok,no)=>{const t=d.transaction('p','readwrite');b?t.objectStore('p').put(b,i):t.objectStore('p').delete(i);t.oncomplete=ok;t.onerror=t.onabort=no}));
 phDB().then(d=>{const r=d.transaction('p').objectStore('p').openCursor();r.onsuccess=()=>{const c=r.result;if(c){STPH[c.key]=URL.createObjectURL(c.value);c.continue()}else if(view==='story')stDraw()}}).catch(()=>{});
-document.addEventListener('change',e=>{if(e.target.id!=='pfile')return;const f=e.target.files[0],i=PI;if(!f||i==null)return;const src=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{const s=Math.min(1,4096/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
-  const done=b=>{if(!b)return toast('Foto gagal dibaca');STPH[i]=URL.createObjectURL(b);ST.adj[i]={x:0,y:0,z:1};try{localStorage.removeItem('kln-story-ph-'+i);if(i==0)localStorage.removeItem(SP)}catch(x){}phPut(i,b).catch(()=>toast('Foto dipakai sementara, gagal disimpan'));saveST();stDraw();URL.revokeObjectURL(src);c.width=c.height=0};
-  if(s===1&&/jpe?g|png/.test(f.type)){done(f)}else c.toBlob(done,'image/jpeg',.95)};
- im.src=src});
+document.addEventListener('change',async e=>{if(e.target.id!=='pfile')return;const f=e.target.files[0],i=PI;if(!f||i==null)return;
+ const b=new Blob([await f.arrayBuffer()],{type:f.type});STPH[i]=URL.createObjectURL(b);ST.adj[i]={x:0,y:0,z:1};
+ try{localStorage.removeItem('kln-story-ph-'+i);if(i==0)localStorage.removeItem(SP)}catch(x){}
+ phPut(i,b).catch(()=>toast('Foto dipakai sementara, gagal disimpan'));saveST();stDraw()});
 const PT=new Map();
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('#stp .sg-ph[data-ph]');if(!el||!STPH[el.dataset.ph])return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY,el,mv:0});try{el.setPointerCapture(e.pointerId)}catch(x){}});
 document.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(!p)return;const el=p.el,a=adj(el.dataset.ph),W=el.offsetWidth,H=el.offsetHeight,s=$('#stw').clientWidth/1080,dx=e.clientX-p.x,dy=e.clientY-p.y;p.mv+=Math.abs(dx)+Math.abs(dy);
@@ -531,7 +532,7 @@ async function stPaint(root,k){
  const walk=async e=>{const s=getComputedStyle(e),[X,Y,W,H]=box(e);if(s.display==='none')return;
   if(e!==root){const bg=s.backgroundColor;if(bg!=='rgba(0, 0, 0, 0)'){x.fillStyle=bg;x.fillRect(X,Y,W,H)}
    [['Top',X,Y,W,0],['Bottom',X,Y+H,W,1],['Left',X,Y,H,2],['Right',X+W,Y,H,3]].forEach(([d,px,py,len,i])=>{const w=parseFloat(s['border'+d+'Width']);if(!w)return;x.fillStyle=s['border'+d+'Color'];if(i<2)x.fillRect(px,i?py-w:py,len,w);else x.fillRect(i===3?px-w:px,py,w,len)})}
-  if(e.tagName==='IMG'){await e.decode().catch(()=>{});x.save();const p=e.closest('.sg-ph');if(p){const c=box(p);x.beginPath();x.rect(...c);x.clip()}x.drawImage(e,X,Y,W,H);x.restore();return}
+  if(e.tagName==='IMG'){await e.decode().catch(()=>{});x.save();const p=e.closest('.sg-ph');if(p){const c=box(p);x.beginPath();x.rect(...c);x.clip()}let src=e,sw=e.naturalWidth,sh=e.naturalHeight;while(p&&sw/2>=W*k&&sh/2>=H*k){const c=document.createElement('canvas');c.width=sw=Math.round(sw/2);c.height=sh=Math.round(sh/2);const y=c.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(src,0,0,sw,sh);src=c}x.drawImage(src,X,Y,W,H);x.restore();return}
   for(const n of e.childNodes){if(n.nodeType===1)await walk(n);else if(n.nodeType===3&&n.textContent.trim())text(n,s)}};
  await walk(root);return cv}
 async function stExport(){const b=$('#s_go');b.disabled=true;b.textContent='Menyiapkan…';$('#sbar').hidden=true;

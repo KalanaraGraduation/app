@@ -102,6 +102,7 @@ html.emb,.emb body{overflow:hidden}
 .emb .top .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
 .emb .top button{height:60px;padding:0 8px;border-radius:20px;font-weight:700;border:1px solid #d9d4c5;box-shadow:0 8px 20px rgba(60,50,30,.12)}
 .emb .top button:not(.pri){background:#fffefa}.emb .top .pri{border-color:transparent}
+textarea[data-k="vend"]{min-height:128px}
 </style>
 </head>
 <body>
@@ -141,6 +142,7 @@ const iso=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 const blank=()=>({dt:iso(),due:"",fin:"",stamp:"0",pdt:iso(),cn:"",cc:"",disc:"",paid:"",items:[{d:"",q:"1",p:""}]});
 let S=Object.assign({stamp:"0",pdt:iso(),mode:"full",dpt:"pct",dpv:"50",fin:"",no:"KG-2026-001",pay:"",vend:"",note:"Terima kasih sudah mempercayakan momen wisuda kamu kepada Kalanara Graduation."},blank(),{items:[{d:"Paket foto wisuda",q:"1",p:"450000"},{d:"Cetak foto 4R",q:"10",p:"5000"}]});
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.items)S=Object.assign(S,x)}catch(e){}
+if(!S.vendSet){if(!S.vend)S.vend="Whatsapp : +62 81 398 483 727\nInstagram : @kalanara.grad\nEmail : kalanaragraduation@gmail.com";S.vendSet=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const num=v=>+String(v).replace(/\D/g,"")||0;
 const rp=n=>"Rp "+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".");
