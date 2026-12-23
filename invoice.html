@@ -96,6 +96,12 @@ html.emb,.emb body{overflow:hidden}
 .emb fieldset{border-radius:28px;padding:18px 18px}
 .emb legend{float:left;width:100%;padding:0;font:700 20px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.3px}
 .emb .pri{background:#32322f;border-color:transparent;box-shadow:0 3px 10px rgba(50,45,30,.16)}
+.fh{margin:0;font:600 19px/1.3 'Cormorant Garamond',Georgia,serif}
+.emb .fh{font:700 20px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.3px}
+.emb .top{display:block;background:none;border:0;box-shadow:none;padding:0;margin:0 16px}
+.emb .top .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.emb .top button{height:60px;padding:0 8px;border-radius:20px;font-weight:700;border:1px solid #d9d4c5;box-shadow:0 8px 20px rgba(60,50,30,.12)}
+.emb .top button:not(.pri){background:#fffefa}.emb .top .pri{border-color:transparent}
 </style>
 </head>
 <body>
@@ -103,24 +109,24 @@ html.emb,.emb body{overflow:hidden}
 <div class="row"><button id="nw">Invoice baru</button><button id="dl" class="pri">Download PDF</button></div></header>
 <main class="app">
 <section class="form">
-<fieldset><legend>Jenis invoice</legend>
+<fieldset><h3 class="fh">Jenis invoice</h3>
 <label>Tagihan untuk<select data-k="mode"><option value="full">Pelunasan (total biaya)</option><option value="dp">Down payment</option></select></label>
 <div id="dpf" class="r2"><label>DP berupa<select data-k="dpt"><option value="pct">Persen dari total</option><option value="nom">Nominal (Rp)</option></select></label><label>Besar DP<input data-k="dpv" inputmode="numeric"></label><label style="grid-column:1/-1">Pelunasan paling lambat (opsional)<input type="date" data-k="fin"></label></div></fieldset>
-<fieldset><legend>Invoice</legend>
+<fieldset><h3 class="fh">Invoice</h3>
 <label>Nomor invoice<input data-k="no"></label>
 <div class="r2"><label>Tanggal<input type="date" data-k="dt"></label><label>Jatuh tempo (opsional)<input type="date" data-k="due"></label></div></fieldset>
-<fieldset><legend>Klien</legend>
+<fieldset><h3 class="fh">Klien</h3>
 <label>Nama klien<input data-k="cn" placeholder="Nama klien"></label>
 <label>Kontak atau alamat<textarea data-k="cc" placeholder="No. WhatsApp, kampus, atau alamat"></textarea></label></fieldset>
-<fieldset><legend>Item</legend><div id="items"></div><div><button id="add">Tambah item</button></div></fieldset>
-<fieldset><legend>Pembayaran</legend>
+<fieldset><h3 class="fh">Item</h3><div id="items"></div><div><button id="add">Tambah item</button></div></fieldset>
+<fieldset><h3 class="fh">Pembayaran</h3>
 <div class="r2"><label>Diskon (Rp)<input data-k="disc" inputmode="numeric"></label><label id="lp">Sudah dibayar (Rp)<input data-k="paid" inputmode="numeric"></label></div>
 <label>Metode pembayaran<textarea data-k="pay" placeholder="Contoh: Transfer BCA 1234567890 a.n. Nama Pemilik"></textarea></label>
 <label>Catatan<textarea data-k="note"></textarea></label></fieldset>
-<fieldset><legend>Status pembayaran</legend>
+<fieldset><h3 class="fh">Status pembayaran</h3>
 <label>Status<select data-k="stamp"><option value="0">Belum dibayar</option><option value="1">Sudah dibayar (pakai stempel)</option></select></label>
 <label id="pdl">Tanggal dibayar<input type="date" data-k="pdt"></label></fieldset>
-<fieldset><legend>Data Kalanara</legend>
+<fieldset><h3 class="fh">Data Kalanara</h3>
 <label>Kontak yang tampil di invoice<textarea data-k="vend" placeholder="WhatsApp, Instagram, email"></textarea></label></fieldset>
 </section>
 <section class="pv"><div id="wrap"><div id="sheet"></div></div></section>

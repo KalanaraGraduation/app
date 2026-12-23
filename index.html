@@ -191,6 +191,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .c.o,.c.r,.c.st.g{box-shadow:none}
 #svw{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 #svw p{margin:0;text-align:center}#svw img{min-height:0;flex:0 1 auto;max-width:100%;max-height:75vh;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#svw div{display:flex;gap:10px}#svw .btn{color:#262626!important;background:#f4f1e8}
+.srow select,.srow input[type=date],.srow input[type=time]{display:block;width:100%;min-width:0;height:48px;margin-top:5px;padding:0 12px;border-radius:14px;border:1px solid var(--gbd);background:#fff;color:#1f1d19;font:inherit;font-size:16px;line-height:46px;text-align:left;-webkit-appearance:none;appearance:none}
+.srow input::-webkit-date-and-time-value{text-align:left;margin:0}
+.srow .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -470,7 +474,13 @@ function stPlace(root){root.querySelectorAll('.sg-ph[data-ph]').forEach(el=>{con
  const a=adj(el.dataset.ph),W=el.offsetWidth,H=el.offsetHeight,iw=im.naturalWidth,ih=im.naturalHeight,c=Math.max(W/iw,H/ih),z=Math.min(4,Math.max(1,a.z)),dw=iw*c*z,dh=ih*c*z,mx=Math.max(0,(dw-W)/2)/W,my=Math.max(0,(dh-H)/2)/H;
  a.x=Math.min(mx,Math.max(-mx,a.x));a.y=Math.min(my,Math.max(-my,a.y));
  im.style.cssText=`left:${(W-dw)/2+a.x*W}px;top:${(H-dh)/2+a.y*H}px;width:${dw}px;height:${dh}px`})}
-function stRows(){return ST.rows.map((x,i)=>`<div class="srow"><div class="r2"><label>Kampus<input data-ri="${i}" data-rf="k" value="${esc(x.k)}"></label><label>Sesi wisuda<input data-ri="${i}" data-rf="s" value="${esc(x.s)}"></label></div><div class="r2"><label>Tanggal<input data-ri="${i}" data-rf="t" value="${esc(x.t)}"></label><label>Jam<input data-ri="${i}" data-rf="w" value="${esc(x.w)}"></label></div>${ST.rows.length>1?`<button class="btn dg" data-sd="${i}" style="margin-top:10px;padding:8px 14px">Hapus slot ${i+1}</button>`:''}</div>`).join('')}
+const stISO=t=>{const m=/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/.exec(t||'');if(!m)return'';const n=['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'].indexOf(m[2].toLowerCase())+1;return n?m[3]+'-'+p2(n)+'-'+p2(+m[1]):''};
+const stJam=w=>((w||'').match(/\d{1,2}[.:]\d{2}/g)||[]).map(v=>v.replace('.',':').padStart(5,'0'));
+function stRows(){return ST.rows.map((x,i)=>{const j=stJam(x.w),S=['Sesi Pagi','Sesi Siang','Sesi Sore','Sesi Malam'],o=S.includes(x.s)?'':`<option value="${esc(x.s)}" selected>${esc(x.s||'Pilih sesi')}</option>`;return `<div class="srow"><div class="r2"><label>Kampus<input data-ri="${i}" data-rf="k" value="${esc(x.k)}"></label><label>Sesi wisuda<select data-ri="${i}" data-rf="s">${o}${S.map(v=>`<option${v===x.s?' selected':''}>${v}</option>`).join('')}</select></label></div><label>Tanggal<input type="date" data-ri="${i}" data-rd value="${stISO(x.t)}"></label><div class="r2"><label>Jam mulai<input type="time" data-ri="${i}" data-rj="0" value="${j[0]||''}"></label><label>Jam selesai<input type="time" data-ri="${i}" data-rj="1" value="${j[1]||''}"></label></div>${ST.rows.length>1?`<button class="btn dg" data-sd="${i}" style="margin-top:10px;padding:8px 14px">Hapus slot ${i+1}</button>`:''}</div>`}).join('')}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.rd===undefined&&d.rj===undefined)return;const r=ST.rows[+d.ri];
+ if(d.rd!==undefined){if(t.value){const[y,m,g]=t.value.split('-');r.t=+g+' '+MON[m-1]+' '+y}else r.t=''}
+ else{const v=[...t.closest('.srow').querySelectorAll('[data-rj]')].map(q=>q.value.replace(':','.'));r.w=v.filter(Boolean).join(' – ')+(v.some(Boolean)?' WIB':'')}
+ saveST();stDraw()});
 function story(){const F=(l,f)=>`<label>${l}<input data-sf="${f}" value="${esc(ST[f])}"></label>`,t2=ST.tpl==='2';
  return `<section class="panel" style="margin-top:0"><div class="ph"><h3>Template Story</h3><span class="rel">2700 × 4800</span></div><div class="seg" style="margin:12px 0 0"><button data-tpl="1" class="${t2?'':'on'}">Template 1</button><button data-tpl="2" class="${t2?'on':''}">Template 2</button></div><div class="stw" id="stw"><div id="stp"></div></div><div class="bkr"><button class="btn pr" id="s_go">Simpan ke galeri</button></div></section>
  <section class="panel"><div class="ph"><h3>Isi story</h3></div>${F('Label kecil','label')}${F('Judul','head')}${F('Keterangan','sub')}${F('Website','site')}<label>Warna aksen<input data-sf="acc" type="color" value="${esc(ST.acc)}"></label></section>
@@ -510,16 +520,32 @@ const pend=(e,up)=>{const p=PT.get(e.pointerId);if(!p)return;const tap=up&&PT.si
 document.addEventListener('pointerup',e=>pend(e,true));document.addEventListener('pointercancel',e=>pend(e,false));
 document.addEventListener('wheel',e=>{const el=e.target.closest&&e.target.closest('#stp .sg-ph[data-ph]');if(!el||!STPH[el.dataset.ph])return;e.preventDefault();const a=adj(el.dataset.ph);a.z=Math.min(4,Math.max(1,a.z*(e.deltaY<0?1.06:.94)));stPlace($('#stp'));clearTimeout(wt);wt=setTimeout(saveST,300)},{passive:false});
 const loadH2C=()=>window.html2canvas?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=H2C;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function stPaint(root,k){
+ const cv=document.createElement('canvas');cv.width=1080*k;cv.height=1920*k;const x=cv.getContext('2d');x.scale(k,k);x.imageSmoothingQuality='high';
+ const o=root.getBoundingClientRect(),box=e=>{const r=e.getBoundingClientRect();return[r.left-o.left,r.top-o.top,r.width,r.height]};
+ if(ST.tpl==='2')x.fillStyle='#000';else{const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#f6f4ed');g.addColorStop(.72,'#f6f4ed');g.addColorStop(1,'#edf0e2');x.fillStyle=g}
+ x.fillRect(0,0,1080,1920);
+ const text=(n,s)=>{const t=n.textContent,up=s.textTransform==='uppercase',r=document.createRange(),sp=parseFloat(s.letterSpacing)||0;
+  x.font=s.fontStyle+' '+s.fontWeight+' '+s.fontSize+' '+s.fontFamily;x.fillStyle=s.color;x.textBaseline='middle';
+  const re=sp?/\S/gu:/\S+/g;let m;while((m=re.exec(t))){r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const q=r.getClientRects()[0];if(q)x.fillText(up?m[0].toUpperCase():m[0],q.left-o.left,q.top-o.top+q.height/2)}};
+ const walk=async e=>{const s=getComputedStyle(e),[X,Y,W,H]=box(e);if(s.display==='none')return;
+  if(e!==root){const bg=s.backgroundColor;if(bg!=='rgba(0, 0, 0, 0)'){x.fillStyle=bg;x.fillRect(X,Y,W,H)}
+   [['Top',X,Y,W,0],['Bottom',X,Y+H,W,1],['Left',X,Y,H,2],['Right',X+W,Y,H,3]].forEach(([d,px,py,len,i])=>{const w=parseFloat(s['border'+d+'Width']);if(!w)return;x.fillStyle=s['border'+d+'Color'];if(i<2)x.fillRect(px,i?py-w:py,len,w);else x.fillRect(i===3?px-w:px,py,w,len)})}
+  if(e.tagName==='IMG'){await e.decode().catch(()=>{});x.save();const p=e.closest('.sg-ph');if(p){const c=box(p);x.beginPath();x.rect(...c);x.clip()}x.drawImage(e,X,Y,W,H);x.restore();return}
+  for(const n of e.childNodes){if(n.nodeType===1)await walk(n);else if(n.nodeType===3&&n.textContent.trim())text(n,s)}};
+ await walk(root);return cv}
 async function stExport(){const b=$('#s_go');b.disabled=true;b.textContent='Menyiapkan…';$('#sbar').hidden=true;
- try{await loadH2C();await document.fonts.ready;const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:1080px;height:1920px';h.innerHTML=stHTML(true);document.body.appendChild(h);
+ try{await document.fonts.ready;const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:1080px;height:1920px';h.innerHTML=stHTML(true);document.body.appendChild(h);
   await Promise.all([...h.querySelectorAll('img')].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r})));stPlace(h);
-  const cv=await html2canvas(h.firstChild,{scale:2.5,width:1080,height:1920,backgroundColor:ST.tpl==='2'?'#000000':'#f6f4ed',logging:false});h.remove();
+  const cv=await stPaint(h.firstChild,2.5);h.remove();
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw 0;cv.width=cv.height=0;stSave(blob,'story-kalanara-t'+ST.tpl+'-'+Date.now()+'.png')}
  catch(e){toast('Gagal membuat gambar. Coba lagi.')}finally{b.disabled=false;b.textContent='Simpan ke galeri'}}
 function stSave(blob,name){const u=URL.createObjectURL(blob);
  if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
-  const o=document.createElement('div');o.id='svw';o.innerHTML='<p>Tahan gambar, lalu pilih <b>Simpan ke Foto</b></p><img alt="Story Kalanara"><button class="btn">Tutup</button>';
-  o.querySelector('img').src=u;o.querySelector('button').onclick=()=>{o.remove();URL.revokeObjectURL(u)};document.body.appendChild(o);return}
+  const o=document.createElement('div');o.id='svw';o.innerHTML='<img alt="Story Kalanara"><div><button class="btn" data-s>Simpan ke Foto</button><button class="btn" data-x>Tutup</button></div>';
+  o.querySelector('img').src=u;o.querySelector('[data-x]').onclick=()=>{o.remove();URL.revokeObjectURL(u)};
+  o.querySelector('[data-s]').onclick=()=>navigator.share({files:[new File([blob],name,{type:'image/png'})]}).catch(e=>{if(e.name!=='AbortError')toast('Gagal membuka menu simpan')});
+  document.body.appendChild(o);return}
  const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Gambar tersimpan di Unduhan/Galeri')}
 async function stShare(){if(!STB)return;try{const f=new File([STB.blob],STB.name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Story Kalanara'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const u=URL.createObjectURL(STB.blob),a=document.createElement('a');a.href=u;a.download=STB.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Gambar diunduh')}
