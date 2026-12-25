@@ -205,7 +205,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <style>.stg.t4{display:block;padding:0;background:#a31f2d;color:#fff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
 .stg.t4 div,.stg.t4>img{position:absolute;box-sizing:border-box}.stg.t4 .g4 div{position:static}
 .stg.t4 .sg-ph{position:relative;width:100%;height:100%;overflow:hidden;background:#d9d4d0}.stg.t4 .sg-ph img{position:absolute;max-width:none}</style>
-<style>.stg .sg-l,.stg .sg-lg{width:230px;height:auto}</style>
+<style>.stg .sg-l,.stg .sg-lg{width:230px;height:auto}.seg.tps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.seg.tps button{min-width:0;padding:9px 2px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -395,7 +395,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.toL
 $('#fm').addEventListener('change',()=>{const m=$('#fm').value,s=$('#fs').value;if(m&&(!s||s<=m)){const h=+m.slice(0,2)+1;$('#fs').value=h>23?'23:59':p2(h)+m.slice(2)}});
 /* cadangan data */
 let bkm='load',bkArm=false;
-function openBm(){$('#bmh').textContent=items.length+' jadwal tersimpan di perangkat ini. Cadangkan berkala supaya aman kalau aplikasi terhapus. Draf invoice, data klien, dan template story ikut tercadang.';$('#bm').classList.add('open');$('#bmv').textContent='Versi app: 25-12-2026 (revisi 16)';offStatus()}
+function openBm(){$('#bmh').textContent=items.length+' jadwal tersimpan di perangkat ini. Cadangkan berkala supaya aman kalau aplikasi terhapus. Draf invoice, data klien, dan template story ikut tercadang.';$('#bm').classList.add('open');$('#bmv').textContent='Versi app: 25-12-2026 (revisi 17)';offStatus()}
 async function offStatus(){let ok=false;try{const r=await Promise.all(['index.html','invoice.html','html2canvas.min.js','jspdf.umd.min.js','plus-jakarta-sans.woff2'].map(u=>caches.match(u)));ok=r.every(Boolean)&&!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(e){}$('#bmo').textContent=ok?'Siap dipakai offline.':'Belum siap offline. Buka app sekali dengan internet sampai selesai dimuat.'}
 const closeBm=()=>$('#bm').classList.remove('open');
 const bkJSON=()=>JSON.stringify({app:'kalanara-jadwal',v:1,at:new Date().toISOString(),items,inv:lsInv(),klien:CL,story:ST},null,1);
@@ -524,7 +524,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.rd===und
  else{const v=[...t.closest('.srow').querySelectorAll('[data-rj]')].map(q=>q.value.replace(':','.'));r.w=v.filter(Boolean).join(' – ')+(v.some(Boolean)?' WIB':'')}
  saveST();stDraw()});
 function story(){const F=(l,f)=>`<label>${l}<input data-sf="${f}" value="${esc(ST[f])}"></label>`,t2=ST.tpl==='2';
- return `<section class="panel" style="margin-top:0"><div class="ph"><h3>Template Story</h3><span class="rel">2700 × 4800</span></div><div class="seg" style="margin:12px 0 0">${['1','2','3','4'].map(n=>`<button data-tpl="${n}" class="${ST.tpl===n?'on':''}">Template ${n}</button>`).join('')}</div><div class="stw" id="stw"><div id="stp"></div></div><div class="bkr"><button class="btn pr" id="s_go">Simpan ke galeri</button></div></section>
+ return `<section class="panel" style="margin-top:0"><div class="ph"><h3>Template Story</h3><span class="rel">2700 × 4800</span></div><div class="seg tps" style="margin:12px 0 0">${['1','2','3','4'].map(n=>`<button data-tpl="${n}" class="${ST.tpl===n?'on':''}">Template ${n}</button>`).join('')}</div><div class="stw" id="stw"><div id="stp"></div></div><div class="bkr"><button class="btn pr" id="s_go">Simpan ke galeri</button></div></section>
  <section class="panel"><div class="ph"><h3>Isi story</h3></div>${F('Label kecil','label')}${F('Judul','head')}${F('Keterangan','sub')}${F('Website','site')}<label>${ST.tpl==='4'?'Warna background':'Warna aksen'}<input data-sf="${ST.tpl==='4'?'bg4':'acc'}" type="color" value="${esc(ST.tpl==='4'?ST.bg4:ST.acc)}"></label></section>
  <section class="panel"><div class="ph"><h3>Slot kampus dan sesi</h3><span class="rel">${ST.rows.length} slot</span></div><div id="s_rows">${stRows()}</div><div class="bkr"><button class="btn" id="s_add">+ Tambah slot</button></div></section>`}
 function stFit(){const w=$('#stw');if(!w)return;const s=w.clientWidth/1080;w.style.height=(1920*s)+'px';const e=w.querySelector('.stg');if(e)e.style.transform='scale('+s+')'}
